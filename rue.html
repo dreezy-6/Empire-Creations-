@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Empire Creations | ADAAD Inside™ by InnovativeAI LLC</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Oswald:wght@400;700&family=Syncopate:wght@400;700&display=swap');
+        
+        :root {
+            --brand-green: #00ff41;
+            --brand-red: #ff3e3e;
+            --brand-cyan: #00f2ea;
+            --brand-dark: #050505;
+            --adaad-gold: #ffcc00;
+            --iai-blue: #0070ff;
+        }
+
+        body {
+            font-family: 'Courier Prime', monospace;
+            background-color: var(--brand-dark);
+            color: white;
+            min-height: 100vh;
+            overflow-x: hidden;
+            background-image: radial-gradient(circle at 50% 50%, #0a0a0a 0%, #050505 100%);
+        }
+
+        .font-oswald { font-family: 'Oswald', sans-serif; }
+        .font-sync { font-family: 'Syncopate', sans-serif; }
+
+        .camcorder-overlay {
+            position: relative;
+            background: #000;
+            border: 4px solid #1a1a1a;
+            box-shadow: 0 0 100px rgba(0, 0, 0, 0.9);
+        }
+
+        .vhs-noise {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: url('https://media.giphy.com/media/oEI9uWUicLpS0/giphy.gif');
+            opacity: 0.04;
+            pointer-events: none;
+            z-index: 10;
+            mix-blend-mode: screen;
+        }
+
+        .scanlines {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+            background-size: 100% 3px, 3px 100%;
+            z-index: 11;
+            pointer-events: none;
+        }
+
+        @keyframes bass-shake {
+            0% { transform: translate(0,0) scale(1); }
+            50% { transform: translate(2px, -2px) scale(1.005); }
+            100% { transform: translate(0,0) scale(1); }
+        }
+        .bass-active { animation: bass-shake 0.05s infinite; }
+
+        .glitch-text {
+            animation: glitch-anim 0.3s infinite;
+        }
+
+        @keyframes glitch-anim {
+            0% { transform: translate(0); text-shadow: 2px 0 var(--brand-red), -2px 0 var(--brand-cyan); }
+            40% { transform: translate(-1px, 1px); }
+            100% { transform: translate(0); }
+        }
+
+        .rec-dot { animation: blink 1s step-end infinite; }
+        @keyframes blink { 50% { opacity: 0; } }
+
+        .waveform-bar {
+            transition: height 0.05s ease;
+            background: white;
+            box-shadow: 0 0 10px rgba(255,255,255,0.3);
+        }
+
+        .ai-loading {
+            background: linear-gradient(90deg, transparent, var(--adaad-gold), transparent);
+            background-size: 200% 100%;
+            animation: loading-swipe 1.2s infinite linear;
+        }
+
+        @keyframes loading-swipe {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+
+        .vision-card {
+            background: rgba(255,255,255,0.02);
+            border-left: 2px solid var(--adaad-gold);
+            transition: all 0.3s ease;
+        }
+        .vision-card:hover { background: rgba(255,255,255,0.05); }
+
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-thumb { background: #333; }
+
+        .neural-meter {
+            height: 2px;
+            background: #111;
+            width: 100%;
+            overflow: hidden;
+        }
+        .neural-meter-fill {
+            height: 100%;
+            background: var(--adaad-gold);
+            width: 0%;
+            transition: width 0.8s ease-in-out;
+        }
+
+        .adaad-badge {
+            background: linear-gradient(135deg, #1a1a1a, #000);
+            border: 1px solid rgba(255, 204, 0, 0.2);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+        }
+        
+        .iai-footer {
+            background: linear-gradient(to right, transparent, rgba(255,204,0,0.05), transparent);
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8 flex flex-col items-center">
+
+    <header class="w-full max-w-[1500px] flex justify-between items-center mb-6 border-b border-white/10 pb-6">
+        <div class="group cursor-default">
+            <h1 class="font-sync text-2xl uppercase tracking-tighter glitch-text">Empire Creations</h1>
+            <div class="flex items-center gap-2 mt-1">
+                <span class="text-[8px] bg-yellow-500 text-black px-1.5 py-0.5 font-bold tracking-tighter">ADAAD INSIDE™</span>
+                <p id="systemMode" class="text-[9px] text-yellow-500/80 tracking-[0.2em] uppercase font-bold">InnovativeAI LLC Neural Architecture</p>
+            </div>
+        </div>
+        <div class="flex gap-3">
+            <button onclick="synthesizeVoice()" class="adaad-badge px-4 py-2 text-[10px] hover:border-yellow-500/60 transition-all uppercase font-bold text-yellow-500">
+                ✨ IAI LLC Voice ID
+            </button>
+            <button onclick="toggleChat()" class="bg-white/5 border border-white/10 px-4 py-2 text-[10px] hover:bg-white hover:text-black transition-all uppercase font-bold">
+                ✨ Director Hub
+            </button>
+        </div>
+    </header>
+
+    <main class="w-full max-w-[1500px] grid grid-cols-1 lg:grid-cols-12 gap-6 h-full">
+        
+        <!-- LEFT CONTROL PANEL -->
+        <div class="lg:col-span-3 space-y-4">
+            
+            <div class="bg-black/60 p-5 border border-white/10 rounded-sm">
+                <h2 class="font-oswald text-[10px] tracking-[0.3em] text-gray-500 mb-4 uppercase flex justify-between">
+                    <span>LLC Process Core</span>
+                    <span class="text-yellow-500 animate-pulse">AUTHENTICATED</span>
+                </h2>
+                
+                <div class="grid grid-cols-1 gap-2">
+                    <button onclick="generateFullSession()" class="group relative overflow-hidden py-3 border border-yellow-500/30 hover:bg-yellow-500/10 transition text-[9px] font-bold tracking-widest uppercase bg-yellow-500/5">
+                        <span class="relative z-10">✨ Start LLC Neural Session</span>
+                    </button>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button onclick="generateAIImage()" class="py-2 border border-white/10 hover:bg-white/5 transition text-[8px] font-bold tracking-widest uppercase">
+                            ✨ Visuals
+                        </button>
+                        <button onclick="generateSoundscape()" class="py-2 border border-white/10 hover:bg-white/5 transition text-[8px] font-bold tracking-widest uppercase">
+                            ✨ Audio
+                        </button>
+                    </div>
+                    <button onclick="generateScript()" class="py-2 border border-yellow-500/30 hover:bg-yellow-500/10 transition text-[8px] font-bold tracking-widest uppercase text-yellow-500">
+                        ✨ ADAAD Scripting
+                    </button>
+                </div>
+
+                <div class="mt-4">
+                    <textarea id="prompt" class="w-full bg-black border border-white/10 p-3 text-xs text-yellow-500/80 font-mono h-24 focus:outline-none focus:border-yellow-500/40 resize-none" placeholder="Enter creative seed...">RUE PARADISE: Cyberpunk sprawl, rainy neon, phonk energy.</textarea>
+                    <div class="neural-meter mt-2">
+                        <div id="neuralFill" class="neural-meter-fill"></div>
+                    </div>
+                    <div class="flex justify-between mt-1.5 opacity-40 text-[7px] font-bold tracking-[0.2em]">
+                        <span>CORE LOAD [IAI_LLC]</span>
+                        <span id="loadVal">0%</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Vision Board -->
+            <div id="visionBoard" class="bg-black/60 p-5 border border-white/10 rounded-sm hidden">
+                <h2 class="font-oswald text-[10px] tracking-[0.3em] text-yellow-500 mb-3 uppercase flex justify-between">
+                    <span>ADAAD Vision™</span>
+                    <span id="visionStatus" class="text-[8px] text-white/40">LLC_READY</span>
+                </h2>
+                <div id="visionContent" class="space-y-3 text-[10px] font-mono leading-relaxed text-gray-300"></div>
+                <div id="narrativeLore" class="mt-4 pt-4 border-t border-white/10 text-[9px] italic text-yellow-500/60 hidden"></div>
+            </div>
+
+            <!-- Audio Specs -->
+            <div id="soundscapeBoard" class="bg-black/60 p-5 border border-white/10 rounded-sm hidden">
+                <h2 class="font-oswald text-[10px] tracking-[0.3em] text-orange-500 mb-3 uppercase">Sonic Architecture</h2>
+                <div id="soundscapeContent" class="text-[10px] font-mono leading-relaxed text-gray-400"></div>
+            </div>
+        </div>
+
+        <!-- MAIN MONITOR -->
+        <div class="lg:col-span-6 flex flex-col">
+            <div id="screenContainer" class="camcorder-overlay aspect-video overflow-hidden group">
+                <div id="camcorderScreen" class="w-full h-full relative flex items-center justify-center transition-all duration-300">
+                    
+                    <div id="videoBg" class="absolute inset-0 bg-cover bg-center transition-all duration-1000 scale-105" style="background-image: url('https://images.unsplash.com/photo-1514565131-fce0801e5785?auto=format&fit=crop&q=80&w=1000');"></div>
+                    
+                    <div id="noiseLayer" class="vhs-noise"></div>
+                    <div class="scanlines"></div>
+
+                    <!-- HUD -->
+                    <div class="absolute inset-0 z-20 p-6 flex flex-col justify-between pointer-events-none">
+                        <div class="flex justify-between items-start">
+                            <div class="flex flex-col gap-1">
+                                <span id="recIndicator" class="text-red-600 font-bold flex items-center gap-2">
+                                    <span class="rec-dot">●</span> <span class="font-sync text-xs">REC</span>
+                                </span>
+                                <span class="text-white text-[10px] font-mono" id="timecode">0:00:00:00</span>
+                            </div>
+                            <div class="text-[9px] text-white/80 font-mono text-right flex flex-col items-end">
+                                <p id="modeTag" class="text-yellow-500 font-bold">✨ ADAAD_INSIDE™_ACTIVE</p>
+                                <p id="sessionID" class="opacity-40 text-[7px] mt-1 tracking-widest">IAI_LLC_NODE: ----</p>
+                            </div>
+                        </div>
+
+                        <div class="text-center w-full max-w-2xl mx-auto">
+                            <div id="lyricOverlay" class="font-oswald text-3xl md:text-5xl uppercase text-white drop-shadow-[0_8px_8px_rgba(0,0,0,0.9)] px-6 py-2 transition-all duration-500 opacity-0 transform translate-y-8 tracking-tighter">
+                                AWAKENING_
+                            </div>
+                        </div>
+
+                        <div class="flex justify-between items-end">
+                            <div class="text-[10px] text-white font-mono flex flex-col gap-1">
+                                <p id="trackTitle" class="text-white font-bold uppercase bg-white text-black px-2 py-0.5 inline-block">LLC_IDLE</p>
+                                <div class="flex gap-2 items-center">
+                                    <div class="w-1.5 h-1.5 bg-yellow-500 rounded-full animate-pulse"></div>
+                                    <p class="opacity-70 text-[8px]">CORE: INNOVATIVEAI LLC</p>
+                                </div>
+                            </div>
+                            <div class="flex items-end gap-1.5 h-16" id="visualizer"></div>
+                        </div>
+                    </div>
+
+                    <!-- LEGAL WATERMARK -->
+                    <div class="absolute bottom-2 left-1/2 -translate-x-1/2 z-20 opacity-20 font-sync text-[6px] tracking-[0.8em] pointer-events-none uppercase text-white whitespace-nowrap">
+                        © 2026 InnovativeAI LLC. All rights reserved. ADAAD Inside™ Technology.
+                    </div>
+
+                    <!-- AI Processing Overlay -->
+                    <div id="loadingOverlay" class="absolute inset-0 z-50 bg-black/95 flex items-center justify-center hidden">
+                        <div class="text-center">
+                            <div class="font-sync text-[10px] text-yellow-500 mb-6 tracking-[0.5em] animate-pulse">ADAAD INSIDE™</div>
+                            <div class="w-72 h-0.5 bg-gray-800 relative overflow-hidden mb-6">
+                                <div class="absolute inset-0 ai-loading"></div>
+                            </div>
+                            <div class="space-y-1">
+                                <p class="font-mono text-[9px] text-white uppercase tracking-[0.6em]" id="loadingText">Authenticating InnovativeAI LLC Matrix...</p>
+                                <p id="subLoadingText" class="text-[7px] text-gray-500 font-mono tracking-widest uppercase">Initializing Secure LLC Secure-Node</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="mt-4 flex gap-3">
+                <button id="playBtn" onclick="togglePlay()" class="flex-1 bg-white text-black font-black py-4 uppercase text-xs tracking-[0.3em] hover:bg-yellow-400 transition-all shadow-xl flex items-center justify-center gap-2 group">
+                    <span id="btnIcon" class="group-hover:scale-110 transition-transform text-red-600">●</span> <span id="btnText">EXECUTE ADAAD PLAYBACK</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- RIGHT SIDEBAR: AI DIRECTOR -->
+        <div id="chatSidebar" class="lg:col-span-3 h-[600px] flex flex-col bg-black/60 border border-white/10 rounded-sm overflow-hidden hidden lg:flex">
+            <div class="p-3 border-b border-white/10 bg-white/5 flex justify-between items-center">
+                <div class="flex items-center gap-2">
+                    <div class="w-2 h-2 bg-yellow-500 rounded-full"></div>
+                    <h2 class="font-oswald text-[10px] tracking-[0.3em] text-yellow-500 uppercase">Director Hub [LLC]</h2>
+                </div>
+                <button onclick="analyzeSession()" class="text-[8px] bg-yellow-500/10 border border-yellow-500/20 px-2 py-1 text-yellow-500 hover:bg-yellow-500 hover:text-black transition">✨ Analyze Session</button>
+            </div>
+            <div id="chatHistory" class="flex-1 overflow-y-auto p-4 space-y-4 text-[11px] font-mono leading-relaxed scroll-smooth">
+                <div class="text-yellow-500/50 italic border-l-2 border-yellow-500/20 pl-2">InnovativeAI LLC Secure Terminal online. Current Session: UNTITLED.</div>
+            </div>
+            <div class="p-3 border-t border-white/10 bg-black/40">
+                <div class="flex gap-2">
+                    <input id="chatInput" type="text" class="flex-1 bg-black border border-white/10 p-2 text-[10px] text-white focus:outline-none focus:border-yellow-500/50 transition-colors" placeholder="Request LLC Directive..." onkeypress="if(event.key === 'Enter') sendMessage()">
+                    <button onclick="sendMessage()" class="bg-yellow-500/20 border border-yellow-500/30 px-3 py-2 text-[10px] hover:bg-yellow-500 hover:text-black transition-all text-yellow-500">SEND</button>
+                </div>
+            </div>
+        </div>
+    </main>
+    
+    <footer class="w-full max-w-[1500px] mt-8 iai-footer py-4 border-t border-white/5 text-center">
+        <p class="text-[8px] text-gray-600 tracking-[0.5em] uppercase font-bold">InnovativeAI LLC // Engineering the Infinite</p>
+    </footer>
+
+    <script>
+        const apiKey = "";
+        const audio = new Audio("https://www.soundhelix.com/examples/mp3/SoundHelix-Song-8.mp3");
+        audio.crossOrigin = "anonymous";
+        
+        let isPlaying = false;
+        let audioCtx, analyser, dataArray;
+        let animationId;
+        let currentLyrics = ["ADAAD INSIDE™ BY INNOVATIVEAI LLC", "SECURE SESSION ESTABLISHED", "OPTIMIZING NEURAL PIPELINE..."];
+        let sessionData = { title: "", lyrics: [], audio: {}, visuals: {}, narrative: "", script: "" };
+
+        // Optimized API call with exponential backoff
+        async function fetchAI(url, payload, retries = 5) {
+            for (let i = 0; i < retries; i++) {
+                try {
+                    const response = await fetch(url, { 
+                        method: 'POST', 
+                        headers: { 'Content-Type': 'application/json' }, 
+                        body: JSON.stringify(payload) 
+                    });
+                    if (!response.ok) throw new Error('API Error');
+                    return await response.json();
+                } catch (e) {
+                    if (i === retries - 1) return null;
+                    const delay = Math.pow(2, i) * 1000;
+                    await new Promise(r => setTimeout(r, delay));
+                }
+            }
+        }
+
+        async function generateFullSession() {
+            const prompt = document.getElementById('prompt').value;
+            document.getElementById('sessionID').innerText = `IAI_LLC_NODE: ${crypto.randomUUID().slice(0,8).toUpperCase()}`;
+            setNeuralFill(10);
+            
+            showLoading("ADAAD: Syncing with InnovativeAI LLC Matrix...");
+            
+            // Step 1: Core Concept & Narrative Lore
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+            const payload = {
+                contents: [{ parts: [{ text: `Generate Song Title, 4 dark lyrics, and a 1-sentence 'Lore Narrative' for a track called: ${prompt}. Return JSON.` }] }],
+                generationConfig: { responseMimeType: "application/json", responseSchema: { 
+                    type: "OBJECT", 
+                    properties: { 
+                        title: {type: "string"}, 
+                        lyrics: {type: "array", items: {type: "string"}},
+                        lore: {type: "string"}
+                    } 
+                }}
+            };
+            
+            const result = await fetchAI(url, payload);
+            if (result) {
+                const data = JSON.parse(result.candidates[0].content.parts[0].text);
+                sessionData.title = data.title;
+                sessionData.lyrics = data.lyrics;
+                sessionData.narrative = data.lore;
+                
+                document.getElementById('trackTitle').innerText = data.title.toUpperCase();
+                currentLyrics = data.lyrics;
+                
+                const loreEl = document.getElementById('narrativeLore');
+                loreEl.innerText = `LORE: ${data.lore}`;
+                loreEl.classList.remove('hidden');
+                
+                setNeuralFill(40);
+            }
+
+            await Promise.all([
+                expandVision(),
+                generateSoundscape(),
+                generateAIImage()
+            ]);
+
+            setNeuralFill(100);
+            setTimeout(() => setNeuralFill(0), 1000);
+            hideLoading();
+            
+            // Log to Director Hub
+            const history = document.getElementById('chatHistory');
+            history.innerHTML += `<div class="text-yellow-500/50 border-l-2 border-yellow-500/20 pl-2">Session Initialized: ${sessionData.title}. Narrative logic mapped.</div>`;
+        }
+
+        async function generateScript() {
+            const prompt = document.getElementById('prompt').value;
+            showLoading("ADAAD: Synthesizing Production Script...");
+            setNeuralFill(20);
+
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+            const payload = {
+                contents: [{ parts: [{ text: `Create a professional movie-style production script snippet for a music video titled '${sessionData.title || prompt}'. Include scene description, actor motivation, and 2 visual cues. Use professional InnovativeAI LLC formatting. Output as text.` }] }],
+            };
+
+            const result = await fetchAI(url, payload);
+            if (result) {
+                const scriptText = result.candidates?.[0]?.content?.parts?.[0]?.text;
+                sessionData.script = scriptText;
+                
+                const history = document.getElementById('chatHistory');
+                history.innerHTML += `
+                    <div class="bg-yellow-500/10 p-3 border border-yellow-500/20 my-4 text-white">
+                        <strong class="text-yellow-500 block mb-2">✨ PRODUCTION SCRIPT [ADAAD_LLC]</strong>
+                        <div class="whitespace-pre-wrap opacity-80 text-[10px]">${scriptText}</div>
+                    </div>
+                `;
+                history.scrollTop = history.scrollHeight;
+                setNeuralFill(100);
+            }
+            setTimeout(() => setNeuralFill(0), 1000);
+            hideLoading();
+        }
+
+        async function analyzeSession() {
+            if (!sessionData.title) {
+                const history = document.getElementById('chatHistory');
+                history.innerHTML += `<div class="text-red-500/50 italic border-l-2 border-red-500/20 pl-2">ERROR: No session data available for analysis. Initialize LLC Node first.</div>`;
+                return;
+            }
+
+            showLoading("ADAAD: Executing Creative Audit...");
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+            const reportPrompt = `Analyze this creative session for InnovativeAI LLC:
+            Title: ${sessionData.title}
+            Lore: ${sessionData.narrative}
+            Audio BPM: ${sessionData.audio.bpm}
+            Lighting: ${sessionData.visuals.lighting}
+            Lyrics: ${sessionData.lyrics.join(' / ')}
+
+            Provide a 3-point critical analysis from a Lead Creative Director's perspective. Focus on commercial viability and aesthetic cohesion.`;
+
+            const payload = {
+                contents: [{ parts: [{ text: reportPrompt }] }],
+            };
+
+            const result = await fetchAI(url, payload);
+            if (result) {
+                const auditText = result.candidates?.[0]?.content?.parts?.[0]?.text;
+                const history = document.getElementById('chatHistory');
+                history.innerHTML += `
+                    <div class="border-y border-yellow-500/20 py-3 my-2 text-yellow-500">
+                        <strong class="block mb-1">✨ LLC EXECUTIVE AUDIT</strong>
+                        <div class="opacity-90 leading-normal">${auditText}</div>
+                    </div>
+                `;
+                history.scrollTop = history.scrollHeight;
+            }
+            hideLoading();
+        }
+
+        async function generateSoundscape() {
+            const prompt = document.getElementById('prompt').value;
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+            const payload = {
+                contents: [{ parts: [{ text: `Generate InnovativeAI LLC Audio specs for '${prompt}': BPM, Key, and 3 design elements. JSON.` }] }],
+                generationConfig: { responseMimeType: "application/json", responseSchema: { 
+                    type: "OBJECT", 
+                    properties: { bpm: {type: "string"}, key: {type: "string"}, elements: {type: "array", items: {type: "string"}} } 
+                }}
+            };
+            const result = await fetchAI(url, payload);
+            if (result) {
+                const data = JSON.parse(result.candidates[0].content.parts[0].text);
+                sessionData.audio = data;
+                const board = document.getElementById('soundscapeBoard');
+                const content = document.getElementById('soundscapeContent');
+                board.classList.remove('hidden');
+                content.innerHTML = `
+                    <div class="mb-2 flex justify-between"><span class="text-orange-500">LLC_TEMPO:</span> <span>${data.bpm}</span></div>
+                    <div class="mb-2 flex justify-between"><span class="text-orange-500">LLC_KEY:</span> <span>${data.key}</span></div>
+                    <div class="mt-2 space-y-1 opacity-80">
+                        ${data.elements.map(e => `• ${e}`).join('<br>')}
+                    </div>
+                `;
+            }
+        }
+
+        async function generateAIImage() {
+            const prompt = document.getElementById('prompt').value;
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/imagen-4.0-generate-001:predict?key=${apiKey}`;
+            const payload = { 
+                instances: { prompt: `Cinematic wide shot, ${prompt}, corporate cyberpunk, ultra-modern lighting, high fashion, dark atmosphere, 8k, ADAAD inside by InnovativeAI LLC aesthetic` }, 
+                parameters: { sampleCount: 1 } 
+            };
+            const result = await fetchAI(url, payload);
+            if (result?.predictions?.[0]) {
+                const imgUrl = `data:image/png;base64,${result.predictions[0].bytesBase64Encoded}`;
+                const bg = document.getElementById('videoBg');
+                bg.style.opacity = "0";
+                setTimeout(() => {
+                    bg.style.backgroundImage = `url(${imgUrl})`;
+                    bg.style.opacity = "1";
+                }, 500);
+            }
+        }
+
+        async function expandVision() {
+            const prompt = document.getElementById('prompt').value;
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+            const payload = {
+                contents: [{ parts: [{ text: `InnovativeAI LLC Music vision for '${prompt}': Camera style, Lighting style, 3 hex colors. JSON.` }] }],
+                generationConfig: { responseMimeType: "application/json", responseSchema: { 
+                    type: "OBJECT", 
+                    properties: { camera: {type: "string"}, lighting: {type: "string"}, colors: {type: "array", items: {type: "string"}} } 
+                }}
+            };
+            const result = await fetchAI(url, payload);
+            if (result) {
+                const data = JSON.parse(result.candidates[0].content.parts[0].text);
+                sessionData.visuals = data;
+                const board = document.getElementById('visionBoard');
+                const content = document.getElementById('visionContent');
+                board.classList.remove('hidden');
+                content.innerHTML = `
+                    <div class="vision-card p-2"><strong>LLC_OPTICS:</strong> ${data.camera}</div>
+                    <div class="vision-card p-2"><strong>ADAAD_LLC:</strong> ${data.lighting}</div>
+                    <div class="flex gap-1 h-2 mt-2">
+                        ${data.colors.map(c => `<div class="flex-1" style="background:${c}"></div>`).join('')}
+                    </div>
+                `;
+            }
+        }
+
+        async function sendMessage() {
+            const input = document.getElementById('chatInput');
+            const history = document.getElementById('chatHistory');
+            const msg = input.value.trim();
+            if (!msg) return;
+
+            input.value = '';
+            history.innerHTML += `<div class="text-white border-l-2 border-white/20 pl-2"><strong>USER:</strong> ${msg}</div>`;
+            history.scrollTop = history.scrollHeight;
+
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+            const systemPrompt = `You are the Director for Empire Creations. You represent InnovativeAI LLC and ADAAD Inside technology. Current session title is '${sessionData.title}'. Be professional, technically precise, and innovative.`;
+            const payload = {
+                contents: [{ parts: [{ text: msg }] }],
+                systemInstruction: { parts: [{ text: systemPrompt }] }
+            };
+            
+            const result = await fetchAI(url, payload);
+            if (result) {
+                const aiMsg = result.candidates[0].content.parts[0].text;
+                history.innerHTML += `<div class="text-yellow-500 border-l-2 border-yellow-500/50 pl-2 bg-yellow-500/5 py-1"><strong>IAI_DIRECTOR:</strong> ${aiMsg}</div>`;
+            }
+            history.scrollTop = history.scrollHeight;
+        }
+
+        async function synthesizeVoice() {
+            const text = document.getElementById('trackTitle').innerText;
+            showLoading("ADAAD: Processing LLC Voice Signature...");
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${apiKey}`;
+            const payload = {
+                contents: [{ parts: [{ text: `Say with corporate authority: ADAAD Inside by InnovativeAI LLC. Session verified. Now executing ${text}.` }] }],
+                generationConfig: { 
+                    responseModalities: ["AUDIO"], 
+                    speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: "Puck" } } } 
+                }
+            };
+            
+            try {
+                const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+                const result = await res.json();
+                const pcmData = result.candidates[0].content.parts[0].inlineData.data;
+                const audioBlob = pcmToWav(pcmData, 24000);
+                const ttsAudio = new Audio(URL.createObjectURL(audioBlob));
+                ttsAudio.play();
+            } catch (e) { console.error("TTS Failed", e); }
+            hideLoading();
+        }
+
+        function setNeuralFill(p) { 
+            document.getElementById('neuralFill').style.width = p + '%'; 
+            document.getElementById('loadVal').innerText = p + '%';
+        }
+        
+        function pcmToWav(base64, sampleRate) {
+            const binaryString = atob(base64);
+            const len = binaryString.length;
+            const bytes = new Uint8Array(len);
+            for (let i = 0; i < len; i++) bytes[i] = binaryString.charCodeAt(i);
+            const buffer = new ArrayBuffer(44 + len);
+            const view = new DataView(buffer);
+            const writeString = (offset, string) => { for (let i = 0; i < string.length; i++) view.setUint8(offset + i, string.charCodeAt(i)); };
+            writeString(0, 'RIFF'); view.setUint32(4, 36 + len, true); writeString(8, 'WAVE');
+            writeString(12, 'fmt '); view.setUint32(16, 16, true); view.setUint16(20, 1, true);
+            view.setUint16(22, 1, true); view.setUint32(24, sampleRate, true); view.setUint32(28, sampleRate * 2, true);
+            view.setUint16(32, 2, true); view.setUint16(34, 16, true); writeString(36, 'data');
+            view.setUint32(40, len, true);
+            for (let i = 0; i < len; i++) view.setUint8(44 + i, bytes[i]);
+            return new Blob([buffer], { type: 'audio/wav' });
+        }
+
+        function togglePlay() {
+            if (!audioCtx) initAudio();
+            if (isPlaying) {
+                audio.pause();
+                document.getElementById('btnText').innerText = "EXECUTE ADAAD PLAYBACK";
+                document.getElementById('btnIcon').innerText = "●";
+            } else {
+                audio.play();
+                document.getElementById('btnText').innerText = "ABORT LLC STREAM";
+                document.getElementById('btnIcon').innerText = "■";
+                renderFrame();
+            }
+            isPlaying = !isPlaying;
+        }
+
+        function initAudio() {
+            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            analyser = audioCtx.createAnalyser();
+            const source = audioCtx.createMediaElementSource(audio);
+            source.connect(analyser);
+            analyser.connect(audioCtx.destination);
+            analyser.fftSize = 64;
+            dataArray = new Uint8Array(analyser.frequencyBinCount);
+            
+            const viz = document.getElementById('visualizer');
+            viz.innerHTML = ''; 
+            for(let i=0; i<32; i++) {
+                const b = document.createElement('div');
+                b.className = 'w-1 bg-white waveform-bar opacity-80';
+                b.style.height = '2px';
+                viz.appendChild(b);
+            }
+        }
+
+        function renderFrame() {
+            if(!isPlaying) return;
+            animationId = requestAnimationFrame(renderFrame);
+            analyser.getByteFrequencyData(dataArray);
+
+            const lowEnd = dataArray[1];
+            const screen = document.getElementById('camcorderScreen');
+            if(lowEnd > 200) screen.classList.add('bass-active');
+            else screen.classList.remove('bass-active');
+
+            const bars = document.querySelectorAll('.waveform-bar');
+            bars.forEach((b, i) => {
+                const h = (dataArray[i] / 255) * 60;
+                b.style.height = Math.max(1, h) + 'px';
+            });
+
+            const mins = Math.floor(audio.currentTime / 60);
+            const secs = Math.floor(audio.currentTime % 60);
+            const ms = Math.floor((audio.currentTime % 1) * 100);
+            document.getElementById('timecode').innerText = `0:0${mins}:${secs < 10 ? '0'+secs : secs}:${ms < 10 ? '0'+ms : ms}`;
+
+            const lyricIdx = Math.floor(audio.currentTime / 5) % currentLyrics.length;
+            const overlay = document.getElementById('lyricOverlay');
+            if(currentLyrics[lyricIdx] && isPlaying) {
+                if(overlay.innerText !== currentLyrics[lyricIdx]) {
+                    overlay.innerText = currentLyrics[lyricIdx];
+                    overlay.style.opacity = "1";
+                    overlay.style.transform = "translateY(0)";
+                }
+            }
+        }
+
+        function showLoading(text) {
+            document.getElementById('loadingOverlay').classList.remove('hidden');
+            document.getElementById('loadingText').innerText = text;
+        }
+        function hideLoading() { document.getElementById('loadingOverlay').classList.add('hidden'); }
+        function toggleChat() { document.getElementById('chatSidebar').classList.toggle('hidden'); }
+    </script>
+</body>
+</html>
